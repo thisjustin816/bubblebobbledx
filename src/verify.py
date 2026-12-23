@@ -129,8 +129,13 @@ def saves(_, collection, __, args):
         machine.close_machine()
 
 
+# Classic has 60 rounds on the first route. The doors to the other two lead to these, and the game refuses a password for any
+# other. A round's number here is 60 * route + round, with the first route 0.
+CLASSIC_ROUNDS = (*range(1, 61), *range(62, 112), *range(146, 155), *range(163, 172))
+
+
 def classic_save(number):
-    """The save memory after starting a round. The game has three routes of 60 rounds."""
+    """The save memory after starting a round."""
     route, place = divmod(number - 1, 60)
     return bytes((0xB0, 0xB1, route, place, route + place ^ 0xA5))
 
@@ -144,16 +149,16 @@ def part2_title(machine):
     raise AssertionError("Part 2's title screen never came")
 
 
-# For each game: how many rounds, its save, the round that is being played, the buttons and frames from the menu to the PASSWORD
+# For each game: its rounds, its save, the round that is being played, the buttons and frames from the menu to the PASSWORD
 # screen, from there into the round, and from the menu into a new game
 PASSWORDS = (
-    (180, classic_save, lambda machine: 60 * machine.peek(0xC04E) + machine.peek(0xC04F) + 1,
+    (CLASSIC_ROUNDS, classic_save, lambda machine: 60 * machine.peek(0xC04E) + machine.peek(0xC04F) + 1,
      ((0, 600), *((START, 4), (0, 90)) * 3, (DOWN, 4), (0, 20), (A, 4), (0, 60)), ((A, 4), (0, 300)),
      ((0, 600), *((START, 4), (0, 90)) * 6, (0, 300))),
-    (100, compare.save, lambda machine: machine.peek(0xC200) + 1,
+    (range(1, 101), compare.save, lambda machine: machine.peek(0xC200) + 1,
      (*((0, 55), (START, 5)) * 11, (0, 55), (DOWN, 5), (0, 30), (START, 5), (0, 490)), ((A, 4), (0, 150), (START, 5), (0, 300)),
      (*((0, 55), (START, 5)) * 11, (0, 55), (START, 5), (0, 900))),
-    (80, bb2compare.save, lambda machine: machine.peek(0xC10D),
+    (range(1, 81), bb2compare.save, lambda machine: machine.peek(0xC10D),
      (part2_title, (START, 5), (0, 40), (DOWN, 5), (0, 30), (START, 5), (0, 100)), ((START, 5), (0, 200), (START, 5), (0, 200), (START, 5)),
      (part2_title, (START, 5), (0, 40), (START, 5), (0, 200), (START, 5))),
 )
@@ -177,10 +182,10 @@ def passwords(_, collection, __, args):
             if part is parts[0] is not parts[-1]:
                 machine.memory(CART)[game * SRAM:(game + 1) * SRAM] = 0xFF
         save = PASSWORDS[game][1](number)
-        for _ in range(1500):       # Part 2, and Classic before round 1, tell their story first
+        for frame in range(1500):       # Part 2, and Classic before round 1, tell their story first. Classic's bosses wait for A.
             if machine.memory(CART)[game * SRAM:][:len(save)].tobytes() == save and PASSWORDS[game][2](machine) == number:
                 break
-            machine.hold(0, 1)
+            machine.hold(A if frame % 60 < 4 else 0, 1)
         result = PASSWORDS[game][2](machine), machine.memory(CART).tobytes()
         machine.close_machine()
         return result
@@ -196,18 +201,17 @@ def passwords(_, collection, __, args):
         if found[0] != number:
             raise AssertionError(f"game {game}, {what}: round {found[0]} started, not {number}")
 
-    for game, (count, save, _, screen, accept, new_game) in enumerate(PASSWORDS):
+    for game, (all_rounds, save, _, screen, accept, new_game) in enumerate(PASSWORDS):
         if args.games and game not in args.games:
             continue
-        for number in args.rounds or range(1, count + 1):
-            if number > count:
-                break
-            cart = b"".join((save if at == game else one[1])(number if at == game else pick.randint(1, one[0])).ljust(SRAM, b"\xff")
+        numbers = [number for number in all_rounds if not args.rounds or number in args.rounds]
+        for number in numbers:
+            cart = b"".join((save if at == game else one[1])(number if at == game else pick.choice(one[0])).ljust(SRAM, b"\xff")
                             for at, one in enumerate(PASSWORDS)) + b"\xff" * SRAM
             found = play(cart, game, number, screen, accept)
             expect(f"round {number}", found, game, number, cart)
             expect(f"round {number} after the power was off", play(found[1], game, number, screen, accept), game, number, cart)
-        print(f"passwords: game {game}, rounds up to {min(number, count)} all right", flush=True)
+        print(f"passwords: game {game}, rounds checked: {len(numbers)}, all right", flush=True)
         if args.rounds and 1 not in args.rounds:
             continue
         for what, blank in (("a new cartridge", b"\xff"), ("a cartridge of zeros", b"\0"), ("random memory", None)):

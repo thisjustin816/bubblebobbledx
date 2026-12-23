@@ -110,7 +110,7 @@ below to run only those, and use `--rounds 1-20` or `--frames 300` to change how
 | `columns` | That Part 1 draws every tile of a column that starts late |
 | `part2`, all 80 stages | Work memory at the end of each frame's logic, the sprites, then video memory, the save, the order of the sprites, that each background tile has its own palette, and that at most 1% of the frames are slow |
 | `saves` | That a game changes its own save memory only |
-| `passwords`, every round | That the PASSWORD screen opens with the saved password, that it starts that round, that the round saves itself again, and that this still works after the power has been off. Also a new game on an empty cartridge and on one full of zeros or random bytes |
+| `passwords`, every round that can be reached | That the PASSWORD screen opens with the saved password, that it starts that round, that the round saves itself again, and that this still works after the power has been off. Also a new game on an empty cartridge and on one full of zeros or random bytes |
 
 The converter page has tests of its own. With `ORIGINALS`, they also make the ROM from the original ROMs in that folder:
 

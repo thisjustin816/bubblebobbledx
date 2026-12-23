@@ -24,8 +24,10 @@ the next. Here bubbles take turns only when too many sprites are on one line.
 
 ## Make the ROM
 
-No ROMs are included. The converter page in [`docs/`](docs/) makes the ROM in a browser from the three original,
-unpatched ROMs. It uploads nothing. To run it on a computer:
+No ROMs are included. The [converter page](https://thisjustin816.github.io/bubblebobbledx/) makes the ROM in the browser
+from the three original, unpatched ROMs. It uploads nothing.
+
+The page is in [`docs/`](docs/). To run it on a computer instead:
 
 ```
 python3 -m http.server -d docs

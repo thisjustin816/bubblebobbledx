@@ -1,0 +1,66 @@
+/* The converter page's layout. The page's own style sheet sets the colors below and anything that is only its own. */
+:root {
+  --ink: #101820;
+  --page: #e8ecf0;
+  --title: var(--ink);
+  --accent: #007bf7;
+  --action: #0b57c4;
+  --action-hover: #08429a;
+  --link: #005fc0;
+  --line: #9cb4c8;
+  --quiet: #45596a;
+  --drop: #eef6ff;
+  --drop-over: #d3e7ff;
+  --ready: #00e742;
+  font: 18px/1.5 ui-rounded, "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); }
+main { max-width: 40rem; margin: 0 auto; padding: 2.5rem 1rem 3rem; }
+h1 { margin: 0; text-align: center; font-size: clamp(2.2rem, 10vw, 3.6rem); line-height: 1.1; font-weight: 900; color: var(--title); }
+.lead { margin: .8rem auto 1.6rem; max-width: 30rem; text-align: center; font-weight: 600; }
+section { margin: 0 0 1.2rem; padding: 1.2rem 1.3rem; background: #fff; border: 3px solid var(--ink); border-radius: 1.2rem; }
+h2 { margin: 0 0 .4rem; font-size: 1.25rem; }
+p { margin: 0 0 .7rem; }
+section > :last-child { margin-bottom: 0; }
+#drop {
+  position: relative;
+  display: block;
+  margin: 1rem 0;
+  padding: 1.5rem 1rem;
+  border: 3px dashed var(--accent);
+  border-radius: 1rem;
+  background: var(--drop);
+  text-align: center;
+  cursor: pointer;
+}
+#drop:hover, #drop.over { background: var(--drop-over); }
+#drop:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }
+#drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+#drop strong { display: block; font-size: 1.15rem; color: var(--link); }
+#games { list-style: none; margin: 0 0 1rem; padding: 0; }
+#games li { display: grid; grid-template-columns: 2rem 1fr; column-gap: .7rem; align-items: center; padding: .45rem 0; }
+#games li::before {
+  content: "";
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  font-weight: 900;
+}
+#games li.ready::before { content: "✓"; border-color: var(--ink); background: var(--ready); }
+#games span { font-weight: 700; line-height: 1.2; }
+#games small { color: var(--quiet); }
+#problems p { padding: .5rem .8rem; border-left: 4px solid #d60031; background: #fff0f2; overflow-wrap: anywhere; }
+#status { font-weight: 700; }
+#save { display: block; padding: .8rem 1rem; border-radius: 1rem; background: var(--action); color: #fff; text-align: center; font-weight: 800; text-decoration: none; }
+#save[hidden] { display: none; }
+#save:hover { background: var(--action-hover); }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.plain { margin: 0 0 .7rem; padding-left: 1.2rem; }
+footer { font-size: .85rem; text-align: center; font-weight: 600; }

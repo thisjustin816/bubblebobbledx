@@ -1,12 +1,4 @@
-// Turns the three original ROMs into Bubble Bobble DX. The page and the tests both use this file.
-
-// In the order that the patch expects
-export const GAMES = [
-  { id: "classic", name: "Classic Bubble Bobble", title: "BUBBOB", sha256: "e1303f81aaf867a7920df813b8039bbb4f71c44c0d0db685466b505c03f1ca5d" },
-  { id: "part1", name: "Bubble Bobble", title: "BUBBLE BOBBLE", sha256: "c5ddbb08e8509633853346c5f35850cc3abe5afaabb0d0ee294b40e804253b7f" },
-  { id: "part2", name: "Bubble Bobble Part 2", title: "BUBBLEBOBBLE2", sha256: "29f17b604be580c0132a6d0bd7a966c82930069ca82f83798c955d532c6b4694" },
-];
-export const LARGEST = 0x200000;
+// Checks ROMs and applies the patch that turns them into a collection. The page and the tests both use this file.
 
 const CRC = Uint32Array.from({ length: 256 }, (_, value) => {
   for (let bit = 0; bit < 8; bit++) value = value & 1 ? (value >>> 1) ^ 0xedb88320 : value >>> 1;
@@ -19,7 +11,7 @@ export function crc32(bytes) {
   return ~crc >>> 0;
 }
 
-export function join(parts) {
+function join(parts) {
   const whole = new Uint8Array(parts.reduce((size, part) => size + part.length, 0));
   let at = 0;
   for (const part of parts) {
@@ -80,16 +72,21 @@ export function applyBps(patch, source) {
   return target;
 }
 
-// Which game a file is, as { game }, or what is wrong with it, as { problem }
-export async function identify(bytes) {
+// Which of the collection's games a file is, as { game }, or what is wrong with it, as { problem }
+export async function identify(bytes, { name, title, games }) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const sha256 = Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const game = GAMES.find((one) => one.sha256 === sha256);
+  const game = games.find((one) => one.sha256 === sha256);
   if (game) return { game };
-  const title = String.fromCharCode(...bytes.subarray(0x134, 0x143)).split("\0")[0];
-  const close = GAMES.find((one) => one.title === title.trim());
+  const found = String.fromCharCode(...bytes.subarray(0x134, 0x143)).split("\0")[0].trim();
+  const close = games.find((one) => one.title === found);
   if (close) return { problem: `is a version of ${close.name} that does not match the original. It may already be patched, or be from another region.` };
-  if (title === "BUBBOBDX") return { problem: "is already Bubble Bobble DX." };
+  if (found === title) return { problem: `is already ${name}.` };
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return { problem: "is a ZIP file. Unzip it first." };
-  return { problem: "is not one of the three games." };
+  return { problem: "is not one of the games." };
+}
+
+// The collection's ROM. roms: each game's bytes by its id
+export function build(patch, collection, roms) {
+  return applyBps(patch, join(collection.games.map((game) => roms[game.id])));
 }

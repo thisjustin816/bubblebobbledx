@@ -6,6 +6,7 @@
 <title>Bubble Bobble DX converter</title>
 <meta name="description" content="Combine Bubble Bobble, Bubble Bobble Part 2 and Classic Bubble Bobble into one Game Boy Color ROM, in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%239cd6ff' stroke='%23001829'/%3E%3Ccircle cx='5.5' cy='5.5' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="page.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -21,14 +22,10 @@
       <strong>Choose the ROMs</strong>
       <span>or drop them here, together or one at a time</span>
     </label>
-    <ul id="games">
-      <li data-game="part1"><span>Bubble Bobble</span><small>Game Boy, USA and Europe</small></li>
-      <li data-game="part2"><span>Bubble Bobble Part 2</span><small>Game Boy, USA and Europe</small></li>
-      <li data-game="classic"><span>Classic Bubble Bobble</span><small>Game Boy Color, USA</small></li>
-    </ul>
+    <ul id="games"></ul>
     <div id="problems" role="alert"></div>
-    <p id="status" role="status">Three ROMs to go.</p>
-    <a id="save" hidden>Save Bubble Bobble DX.gbc</a>
+    <p id="status" role="status"></p>
+    <a id="save" hidden></a>
   </section>
 
   <section aria-labelledby="play">

@@ -88,6 +88,9 @@ After a change, make the converter page's patch again from the three original RO
 python3 src/converter.py classic.gbc bubble1.gb bubble2.gb
 ```
 
+The page's `convert.js`, `page.js` and `page.css` are copies from [gb-patch-tools](https://github.com/thisjustin816/gb-patch-tools).
+Change them there, then copy them with `python3 homebrew-patches/common/web/copy_page.py docs`.
+
 ## Tested
 
 In SameBoy 1.0.5 as a Game Boy Color. **It has not been run on real hardware.** `verify.py` plays a
@@ -112,7 +115,7 @@ below to run only those, and use `--rounds 1-20` or `--frames 300` to change how
 | `saves` | That a game changes its own save memory only |
 | `passwords`, every round that can be reached | That the PASSWORD screen opens with the saved password, that it starts that round, that the round saves itself again, and that this still works after the power has been off. Also a new game on an empty cartridge and on one full of zeros or random bytes |
 
-The converter page has tests of its own. With `ORIGINALS`, they also make the ROM from the original ROMs in that folder:
+A second test makes the ROM with the converter page's own code, from the original ROMs in a folder:
 
 ```
 ORIGINALS=folder node --test tests/convert.test.mjs

@@ -204,6 +204,9 @@ class Port:
         if address == 0x2398:       # about 16 times a frame: the same results, 10 cycles less each
             expect(rom, address, "2600fa34c6e6f8cb27cb14cb27cb146ffa35c6cb3fcb3fcb3f856fea25c67cea26c63e7c5f3ec657197eea36c6fa34c6e607ea37c6c9")
             return PLAYFIELD_LOOKUP, 0x23CE
+        if address == 0x2653:
+            expect(rom, address, "e5faeec5fe13")
+            return "    touching", 0x2705
         if address == 0x0211:
             expect(rom, address, "ea72ce")
             return "    call bb2_logic_done", address + 3
@@ -395,7 +398,7 @@ class Port:
         """Assemble until every short jump reaches. Return the image and its symbols."""
         while True:
             self.generate()
-            image, symbols = assemble(work, "part2", f'SECTION "bb2",ROM0[${ORIGIN:04X}]\n{self.source}\n{self.pieces()}', include=[HERE])
+            image, symbols = assemble(work, "part2", f'SECTION "bb2",ROM0[${ORIGIN:04X}]\n{self.source}\n{self.pieces()}', include=[HERE, PATCHES / "bubblebobble2"])
             too_far = {int(address, 16) for address, target in re.findall(r"; JR (\w+) (\w+)", self.source)
                        if not -128 <= symbols["R_" + target] - symbols["R_" + address] - 2 <= 127}
             if not too_far:

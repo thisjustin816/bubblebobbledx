@@ -203,6 +203,7 @@ ENDR
     jr nz,.loop
     ret
 
+INCLUDE "bb2touch.asm"
 INCLUDE "part2_sprites.asm"
 
 ; Logic is done: clear the in-logic flag as the original does at $0211, then let part2_order.asm put the sprites in

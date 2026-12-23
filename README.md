@@ -100,8 +100,8 @@ make -C SameBoy bootroms
 python3 src/verify.py SameBoy classic.gbc bubble1.gb bubble2.gb
 ```
 
-It also needs clang. The ROMs are the patched ones. Name `classic`, `part1`, `columns`, `part2` or `saves` to run one check, and use
-`--rounds 1-20` or `--frames 300` to change how much of it is played.
+It also needs clang. The ROMs are the patched ones. Name one or more of the checks
+below to run only those, and use `--rounds 1-20` or `--frames 300` to change how much of them is played.
 
 | Check | Compared |
 |---|---|
@@ -110,6 +110,7 @@ It also needs clang. The ROMs are the patched ones. Name `classic`, `part1`, `co
 | `columns` | That Part 1 draws every tile of a column that starts late |
 | `part2`, all 80 stages | Work memory at the end of each frame's logic, the sprites, then video memory, the save, the order of the sprites, that each background tile has its own palette, and that at most 1% of the frames are slow |
 | `saves` | That a game changes its own save memory only |
+| `passwords`, every round | That the PASSWORD screen opens with the saved password, that it starts that round, that the round saves itself again, and that this still works after the power has been off. Also a new game on an empty cartridge and on one full of zeros or random bytes |
 
 The converter page has tests of its own. With `ORIGINALS`, they also make the ROM from the original ROMs in that folder:
 

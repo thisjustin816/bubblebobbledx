@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Play each game of the collection beside its original in SameBoy's core and compare them.
 
-    python3 verify.py SAMEBOY CLASSIC PART1 PART2 [classic] [part1] [columns] [part2] [saves] [--rounds 1-20] [--frames 300]
+    python3 verify.py SAMEBOY CLASSIC PART1 PART2 [classic] [part1] [columns] [part2] [saves] [passwords]
+                      [--rounds 1-20] [--games 0-2] [--frames 300]
 
 SAMEBOY is a SameBoy 1.0.5 source folder in which `make bootroms` has run. Both ROMs of a pair get the same buttons and the same
 random numbers. The comparison stops them at the same point of their own code once a frame."""
@@ -128,7 +129,97 @@ def saves(_, collection, __, args):
         machine.close_machine()
 
 
-CHECKS = {"classic": classic, "part1": play_part1, "columns": columns, "part2": play_part2, "saves": saves}
+def classic_save(number):
+    """The save memory after starting a round. The game has three routes of 60 rounds."""
+    route, place = divmod(number - 1, 60)
+    return bytes((0xB0, 0xB1, route, place, route + place ^ 0xA5))
+
+
+def part2_title(machine):
+    for _ in range(3000):
+        if machine.peek(0xC103) | machine.peek(0xC104) << 8 == bb2compare.TITLE:
+            machine.hold(0, 30)
+            return
+        machine.hold(0, 1)
+    raise AssertionError("Part 2's title screen never came")
+
+
+# For each game: how many rounds, its save, the round that is being played, the buttons and frames from the menu to the PASSWORD
+# screen, from there into the round, and from the menu into a new game
+PASSWORDS = (
+    (180, classic_save, lambda machine: 60 * machine.peek(0xC04E) + machine.peek(0xC04F) + 1,
+     ((0, 600), *((START, 4), (0, 90)) * 3, (DOWN, 4), (0, 20), (A, 4), (0, 60)), ((A, 4), (0, 300)),
+     ((0, 600), *((START, 4), (0, 90)) * 6, (0, 300))),
+    (100, compare.save, lambda machine: machine.peek(0xC200) + 1,
+     (*((0, 55), (START, 5)) * 11, (0, 55), (DOWN, 5), (0, 30), (START, 5), (0, 490)), ((A, 4), (0, 150), (START, 5), (0, 300)),
+     (*((0, 55), (START, 5)) * 11, (0, 55), (START, 5), (0, 900))),
+    (80, bb2compare.save, lambda machine: machine.peek(0xC10D),
+     (part2_title, (START, 5), (0, 40), (DOWN, 5), (0, 30), (START, 5), (0, 100)), ((START, 5), (0, 200), (START, 5), (0, 200), (START, 5)),
+     (part2_title, (START, 5), (0, 40), (START, 5), (0, 200), (START, 5))),
+)
+
+
+def passwords(_, collection, __, args):
+    """Start every round from its saved password, turn the power off, and start it again from what the round saved. The save is
+    erased once the PASSWORD screen has read it, so each round has to write it again."""
+    pick = random.Random(7)
+
+    def play(cart, game, number, *parts):
+        """Return the round that starts, and the cartridge's memory when the power goes off."""
+        machine = Machine(collection, cart)
+        choose(machine, game)
+        for part in parts:
+            for keys in part:
+                if callable(keys):
+                    keys(machine)
+                else:
+                    machine.hold(*keys)
+            if part is parts[0] is not parts[-1]:
+                machine.memory(CART)[game * SRAM:(game + 1) * SRAM] = 0xFF
+        save = PASSWORDS[game][1](number)
+        for _ in range(1500):       # Part 2, and Classic before round 1, tell their story first
+            if machine.memory(CART)[game * SRAM:][:len(save)].tobytes() == save and PASSWORDS[game][2](machine) == number:
+                break
+            machine.hold(0, 1)
+        result = PASSWORDS[game][2](machine), machine.memory(CART).tobytes()
+        machine.close_machine()
+        return result
+
+    def expect(what, found, game, number, others):
+        """Only this game's save may differ from the cartridge's memory at power on."""
+        kept = PASSWORDS[game][1](number)
+        want = others[:game * SRAM] + kept + others[game * SRAM + len(kept):]
+        if found[1] != want:
+            wrong = [at for at in range(len(want)) if found[1][at] != want[at]]
+            raise AssertionError(f"game {game}, {what}: {len(wrong)} bytes of the save memory are wrong, first at ${wrong[0]:04X}: "
+                                 f"{found[1][wrong[0]]:02X}, not {want[wrong[0]]:02X}")
+        if found[0] != number:
+            raise AssertionError(f"game {game}, {what}: round {found[0]} started, not {number}")
+
+    for game, (count, save, _, screen, accept, new_game) in enumerate(PASSWORDS):
+        if args.games and game not in args.games:
+            continue
+        for number in args.rounds or range(1, count + 1):
+            if number > count:
+                break
+            cart = b"".join((save if at == game else one[1])(number if at == game else pick.randint(1, one[0])).ljust(SRAM, b"\xff")
+                            for at, one in enumerate(PASSWORDS)) + b"\xff" * SRAM
+            found = play(cart, game, number, screen, accept)
+            expect(f"round {number}", found, game, number, cart)
+            expect(f"round {number} after the power was off", play(found[1], game, number, screen, accept), game, number, cart)
+        print(f"passwords: game {game}, rounds up to {min(number, count)} all right", flush=True)
+        if args.rounds and 1 not in args.rounds:
+            continue
+        for what, blank in (("a new cartridge", b"\xff"), ("a cartridge of zeros", b"\0"), ("random memory", None)):
+            cart = pick.randbytes(4 * SRAM) if blank is None else blank * 4 * SRAM
+            found = play(cart, game, 1, new_game)
+            expect(f"a new game on {what}", found, game, 1, cart)
+            cart = cart[:game * SRAM] + save(1).ljust(SRAM, b"\xff") + cart[(game + 1) * SRAM:]
+            expect(f"round 1 on {what}, after the power was off", play(found[1], game, 1, screen, accept), game, 1, cart)
+        print(f"passwords: game {game}, new cartridges all right", flush=True)
+
+
+CHECKS = {"classic": classic, "part1": play_part1, "columns": columns, "part2": play_part2, "saves": saves, "passwords": passwords}
 
 
 def rounds(text):
@@ -141,7 +232,8 @@ def main():
     parser.add_argument("sameboy", type=Path)
     parser.add_argument("roms", nargs=3)
     parser.add_argument("checks", nargs="*", help="any of " + ", ".join(CHECKS) + "; all by default")
-    parser.add_argument("--rounds", type=rounds, help="for part1 and part2")
+    parser.add_argument("--rounds", type=rounds, help="for part1, part2 and passwords")
+    parser.add_argument("--games", type=rounds, help="for passwords: 0 is Classic, 1 Part 1 and 2 Part 2; all by default")
     parser.add_argument("--frames", type=int, default=300)
     args = parser.parse_args()
     unknown = set(args.checks) - set(CHECKS)

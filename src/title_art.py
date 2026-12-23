@@ -11,11 +11,11 @@ from bb2title import decode
 WIDTH, HEIGHT = 160, 144
 WHITE, NAVY, MAGENTA = bb2title.WHITE, bb2title.NAVY, bb2title.MAGENTA
 SKY, GREEN, SPIKE, DARK_SPIKE = (0, 123, 247), (0, 231, 66), (255, 222, 115), (173, 132, 16)      # in Classic's and Part 1's art
-BLUE, YELLOW, ORANGE = (0, 165, 255), (255, 255, 0), (247, 123, 0)              # of the blue dragon in Classic's story
+BLUE, BLUE_SPIKE, DARK_BLUE_SPIKE = (66, 148, 255), (173, 222, 255), (90, 115, 214)
 # Shading: colors from top to bottom, or from the middle of the rays out
 LETTERS = (255, 90, 222), MAGENTA, (206, 0, 156)
 GREENS = (82, 247, 90), GREEN, (0, 148, 57)
-BLUES = (99, 206, 255), BLUE, (0, 107, 214)
+BLUES = (107, 189, 255), (49, 132, 255), (24, 82, 214)
 CLOUD = (255, 255, 255), (255, 255, 255), (206, 231, 255)
 BUBBLES = (222, 247, 255), (156, 214, 255), (99, 165, 247)
 RAY, GAP = ((255, 255, 206), (255, 239, 115), (255, 214, 49)), ((255, 247, 165), (255, 206, 41), (255, 148, 16))
@@ -127,7 +127,8 @@ def dragon(classic, blue):
             continue
         value = GREEN if value == red else value
         if blue:
-            value = {GREEN: BLUE, SPIKE: YELLOW, DARK_SPIKE: ORANGE}.get(value, value)
+            on_back = y < 40 or x >= 99
+            value = {GREEN: BLUE, **({SPIKE: BLUE_SPIKE, DARK_SPIKE: DARK_BLUE_SPIKE} if on_back else {})}.get(value, value)
         found[(112 - x if blue else x - 50), y] = value
     return shade(shade(found, GREEN, GREENS, 12, 56), BLUE, BLUES, 12, 56)
 

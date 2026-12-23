@@ -127,7 +127,7 @@ ROM is built. `menu_map.py` holds their addresses and colors, and no game data. 
 `bubblebobble2/bb2title.py`, which its title screen uses too.
 
 `title_art.py` puts the title screen together from Part 1's logo and the green dragon on Classic's title
-screen. The blue dragon is its mirror image, with the colors that he has in Classic's opening story.
+screen. The blue dragon is its mirror image, in blue with light blue spikes, as on Classic's cover.
 The script draws the rays, DX and its bubble, and shades everything.
 
 That takes more colors than eight palettes have, so `title_frame` in `menu.asm` writes four palettes after each

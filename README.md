@@ -8,19 +8,36 @@ One Game Boy Color ROM holding a title screen, a menu and three games:
 | PART 2 | Bubble Bobble Part 2 with the tearing fix and saved password | [`bubblebobble2/`](https://github.com/thisjustin816/gameboy-homebrew-patches/tree/main/bubblebobble2) |
 | CLASSIC | Classic Bubble Bobble with the physics and saved password patch | [`classicbubblebobble/`](https://github.com/thisjustin816/gameboy-homebrew-patches/tree/main/classicbubblebobble) |
 
-Each game runs its own code, not Classic's engine, so each plays as its patched ROM does, but
-Part 2 does not slow down.
+Each game runs its own code and plays as its patched ROM does, apart from Part 2's slowdowns.
+
 START or A leaves the title screen. Up and down pick a game, and A or START starts it. To get back to the menu, power cycle.
-Each game keeps its saved password in its own part of the cartridge's save memory.
 
-Part 1 and Part 2 are in full color, with Classic's colors on their own art. Part 1's characters and items
-are solid and have light parts, where the original's are see-through.
+## What's fixed
 
-The original Part 2 slows down when a lot is going on, because its logic then needs more than one frame.
-Here it runs at double speed and fits.
+### Bubble Bobble (Part 1)
 
-Part 1 draws whole bubbles. The original draws half of each bubble in one frame and the other half in
-the next. Here bubbles take turns only when too many sprites are on one line.
+- One item could leave a gap one tile wide in the floor.
+- Every bubble flickered, because the game drew only half of it in each frame. Bubbles are drawn whole, and skip a frame only when too many sprites share a line.
+
+### Bubble Bobble Part 2
+
+- The screen split while the camera scrolled, because the game moved the picture partway through drawing it.
+- The game slowed down when a lot was going on.
+
+### Classic Bubble Bobble
+
+Bub's moves were measured against the Master System version, frame by frame.
+
+- Jumps rose slowly, hung in the air and barely moved sideways. A jump takes 48 frames, down from 62, as on the Master System.
+- Bub left the ground two or three frames after the button press. The wait is one frame at most.
+- Falls from a ledge were less than half as fast as on the Master System.
+- Bub bounced on a bubble only when he landed within 6 pixels of its middle. He bounces from about 11, as on the Master System.
+- Shots were half as fast as on the Master System, with a longer wait between them. They still reach only as far as in the original.
+
+## What's added
+
+- Part 1 and Part 2 are in full color, with Classic's colors.
+- Each game saves the password of the last round or stage. The PASSWORD screen opens with it filled in.
 
 ## Make the ROM
 

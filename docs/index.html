@@ -34,17 +34,38 @@
   <section aria-labelledby="play">
     <h2 id="play">Play it</h2>
     <p>The ROM is for a Game Boy Color, or an emulator or console that runs its games. A cartridge needs MBC5, 2&nbsp;MiB of ROM and 32&nbsp;KiB of battery-backed RAM.</p>
-    <p>Each game saves its own progress: the PASSWORD screen opens with the last password filled in. To change games, turn the power off and on.</p>
+    <p>To change games, turn the power off and on.</p>
     <p>All tests so far were in an emulator, not on real hardware.</p>
   </section>
 
   <section aria-labelledby="changes">
-    <h2 id="changes">What is different</h2>
+    <h2 id="changes">What's fixed</h2>
+    <h3>Bubble Bobble (Part 1)</h3>
     <ul class="plain">
-      <li>Part 1 and Part 2 are in full color, and each still runs its own code.</li>
-      <li>Part 1 draws whole bubbles. The original draws half of each one at a time.</li>
-      <li>Part 2 does not slow down.</li>
-      <li>In Classic, Bub jumps, falls and shoots as in the Master System game.</li>
+      <li>One item could leave a gap one tile wide in the floor.</li>
+      <li>Every bubble flickered, because the game drew only half of it in each frame. Bubbles are drawn whole, and skip a frame only when too many sprites share a line.</li>
+    </ul>
+    <h3>Bubble Bobble Part 2</h3>
+    <ul class="plain">
+      <li>The screen split while the camera scrolled, because the game moved the picture partway through drawing it.</li>
+      <li>The game slowed down when a lot was going on.</li>
+    </ul>
+    <h3>Classic Bubble Bobble</h3>
+    <p>Bub's moves were measured against the Master System version, frame by frame.</p>
+    <ul class="plain">
+      <li>Jumps rose slowly, hung in the air and barely moved sideways. A jump takes 48 frames, down from 62, as on the Master System.</li>
+      <li>Bub left the ground two or three frames after the button press. The wait is one frame at most.</li>
+      <li>Falls from a ledge were less than half as fast as on the Master System.</li>
+      <li>Bub bounced on a bubble only when he landed within 6 pixels of its middle. He bounces from about 11, as on the Master System.</li>
+      <li>Shots were half as fast as on the Master System, with a longer wait between them. They still reach only as far as in the original.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="added">
+    <h2 id="added">What's added</h2>
+    <ul class="plain">
+      <li>Part 1 and Part 2 are in full color, with Classic's colors.</li>
+      <li>Each game saves the password of the last round or stage. The PASSWORD screen opens with it filled in.</li>
     </ul>
     <p><a href="https://github.com/thisjustin816/bubblebobbledx">Source code and technical notes</a></p>
   </section>

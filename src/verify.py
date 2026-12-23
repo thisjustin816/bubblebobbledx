@@ -61,10 +61,11 @@ def part1_pair(roms, collection, number):
 def play_part1(roms, collection, _, args):
     for number in args.rounds or range(1, 101):
         pair = part1_pair(roms, collection, number)
-        waited = compare.play(pair, number, args.frames, compare.redrawn(roms[1]))
+        frames = compare.length(number, args.frames)
+        waited = compare.play(pair, number, frames, compare.redrawn(roms[1]))
         if pair.save_differs():
             raise AssertionError(f"round {number}: the save differs")
-        print(f"part 1, round {number}: {args.frames} frames equal; {waited} bubbles waited a frame", flush=True)
+        print(f"part 1, round {number}: {frames} frames equal; {waited} bubbles waited a frame", flush=True)
         pair.close()
 
 

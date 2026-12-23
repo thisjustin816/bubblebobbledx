@@ -18,6 +18,7 @@ VBLANK = 0x4C6F  # its VBlank handler, in the copy of its fixed bank
 HOST_ORG = 0x1665
 HOST_LIMIT = 0x3E00
 SHADOW_6FD1 = 0x7E00
+PANEL_BUB = 0x7A00      # Bub as the background tiles of the score panel, in the same bank. Round 26 loads a tile from $7EC8.
 MD5 = "a1fa04fbb40b9a3f9843975266793efc"
 
 CALLS = {0xCD, 0xC4, 0xCC, 0xD4, 0xDC}
@@ -1966,6 +1967,16 @@ def build(classic, bb1, work):
             shadow[rel + 1] = w & 255
             shadow[rel + 2] = w >> 8
     out[shadow_phys : shadow_phys + dual_len] = shadow
+
+    # The score panel shows a sprite of Bub as background tiles, so it keeps the original graphics.
+    load = voff + 0x051B
+    if out[load:load + 9] != bytes.fromhex("21c04111c097014000"):
+        raise ValueError("unexpected code where the score panel's graphics are loaded")
+    panel = bank3_phys + PANEL_BUB - BANK
+    if set(out[panel:panel + 64]) != {0xFF}:
+        raise ValueError("no room for the score panel's graphics")
+    out[load + 1:load + 3] = PANEL_BUB.to_bytes(2, "little")
+    out[panel:panel + 64] = bb1[3 * BANK + 0x01C0:3 * BANK + 0x0200]
 
     drawn = bb1art.redraw(bb1, bb1color.SPRITES)
     for at in range(len(bb1)):

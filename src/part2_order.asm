@@ -1,11 +1,15 @@
 ; Runs from its own bank when the logic is done: put the sprites in left-to-right order.
 ; The originals run in Game Boy mode, where the sprite further left is in front; in Game Boy Color mode the first one in OAM is.
-; build6 linked them; copy them in that order to $CC00, which the game doesn't use, and point the DMA routine there.
+; If bb2_build linked them (A), copy them in that order to $CC00, which the game doesn't use, and point the DMA routine there.
+; Otherwise, as on a paused stage, sort the table first.
 ; Lines with more than 10 sprites need the game's own order, which decides which ones are dropped.
 ; $DBF1 = low byte of the end of the last copy, $DBF2 = last verdict on crowded lines (0 = none), $DBF4 = sprites * 4.
 DEF OUT EQU $CC00
+INCLUDE "sprite_order.asm"
 SECTION "order",ROMX[$4000],BANK[1]
 order::
+    and a
+    jp z,whole_table
     call .lines_left         ; the copy takes up to 7 lines
     cp 8
     ret c
@@ -57,6 +61,7 @@ ENDR
     ld [$DBF3],a             ; heads clean again
     ld a,[$DBF4]
     ld c,a
+.ordered:                    ; C = the end of the new table
     ld hl,$DBF1
     ld a,[hl]
     ld [hl],c
@@ -201,3 +206,13 @@ ENDR
     ret c
     add 154                  ; in VBlank
     ret
+
+whole_table:
+    call order.lines_left
+    cp 20
+    ret c
+    xor a
+    ld [$DBF3],a             ; this uses the memory of the list heads
+    sort_sprites $DB
+    ld c,e
+    jp order.ordered

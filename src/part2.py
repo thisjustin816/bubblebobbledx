@@ -10,7 +10,7 @@ import part2_map as at
 from rgbds import assemble
 from tools import BANK, HERE, LENGTH, PATCHES
 
-MD5 = "f2ef3b62b6859cc89bbb8494bb4057b2"
+MD5 = "e63eddf4fe4310050df158dac36a3276"
 FIRST_BANK = 0x60                   # the game's banks 0-8 are ROM banks $60-$68
 ORDER_BANK = FIRST_BANK + 9         # sprite ordering
 COLOR_BANK = FIRST_BANK + 11        # palettes

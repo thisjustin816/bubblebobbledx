@@ -5,7 +5,7 @@ One Game Boy Color ROM holding a title screen, a menu and three games:
 | Menu | Game | Built from |
 |---|---|---|
 | PART 1 | Bubble Bobble with the missing tile fix and saved password | [`bubblebobble/`](https://github.com/thisjustin816/gameboy-homebrew-patches/tree/main/bubblebobble) |
-| PART 2 | Bubble Bobble Part 2 with the tearing fix and saved password | [`bubblebobble2/`](https://github.com/thisjustin816/gameboy-homebrew-patches/tree/main/bubblebobble2) |
+| PART 2 | Bubble Bobble Part 2 with the tearing fix, pause fix and saved password | [`bubblebobble2/`](https://github.com/thisjustin816/gameboy-homebrew-patches/tree/main/bubblebobble2) |
 | CLASSIC | Classic Bubble Bobble with the physics and saved password patch | [`classicbubblebobble/`](https://github.com/thisjustin816/gameboy-homebrew-patches/tree/main/classicbubblebobble) |
 
 Each game runs its own code and plays as its patched ROM does, apart from Part 2's slowdowns.
@@ -23,6 +23,7 @@ START or A leaves the title screen. Up and down pick a game, and A or START star
 
 - The screen split while the camera scrolled, because the game moved the picture partway through drawing it.
 - The game slowed down when a lot was going on.
+- Pausing could blank part of a sprite's graphics.
 
 ### Classic Bubble Bobble
 
@@ -58,7 +59,7 @@ Then open <http://localhost:8000>.
 | Bubble Bobble (USA, Europe) | `11c49d405eef2174d9c14682204bb458` |
 | Bubble Bobble Part 2 (USA, Europe) | `8bbb9ba0d72548706e4e5eba1b3a9fe1` |
 
-The result is 2 MiB with md5 `4e33312d4f8faf8d4846fa2d494e890c`, for an ordinary MBC5 cartridge with 32 KiB of
+The result is 2 MiB with md5 `546c9725a9509ed00aaeb0266536a1ac`, for an ordinary MBC5 cartridge with 32 KiB of
 battery-backed RAM. It is for the Game Boy Color and compatible consoles only: a Game Boy shows a message instead.
 
 ## Build from source
@@ -76,7 +77,7 @@ git clone --recurse-submodules https://github.com/thisjustin816/bubblebobbledx
 |---|---|
 | Classic Bubble Bobble v1.0 | `2c4c0b9cc0c106051fb195e4ed3365d9` |
 | Bubble Bobble v1.1 | `a1fa04fbb40b9a3f9843975266793efc` |
-| Bubble Bobble Part 2 v1.1 | `f2ef3b62b6859cc89bbb8494bb4057b2` |
+| Bubble Bobble Part 2 v1.2 | `e63eddf4fe4310050df158dac36a3276` |
 
 ```
 python3 src/build.py classic.gbc bubble1.gb bubble2.gb -o "Bubble Bobble DX.gbc"

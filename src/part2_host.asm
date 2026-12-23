@@ -205,7 +205,7 @@ ENDR
 
 INCLUDE "part2_sprites.asm"
 
-; Logic is done: clear the in-logic flag as the original does at $0211, then let order69.asm put the sprites in
+; Logic is done: clear the in-logic flag as the original does at $0211, then let part2_order.asm put the sprites in
 ; left-to-right order. A VBlank handler that comes in the middle goes back to that bank through MODE.
 DEF ORDER EQU V0+9
 bb2_logic_done::
@@ -217,13 +217,12 @@ bb2_logic_done::
     and a
     ret nz
     ld hl,$DBF0
-    ld a,[hl]
+    ld b,[hl]
     ld [hl],0
-    and a
-    ret z
     ld a,ORDER
     ldh [MODE],a
     ld [ROMB],a
+    ld a,b
     call $4000
     ld a,0
     ldh [MODE],a

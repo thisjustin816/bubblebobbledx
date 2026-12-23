@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Bobble DX converter</title>
+<meta name="description" content="Combine Bubble Bobble, Bubble Bobble Part 2 and Classic Bubble Bobble into one Game Boy Color ROM, in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%239cd6ff' stroke='%23001829'/%3E%3Ccircle cx='5.5' cy='5.5' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1><span>Bubble Bobble</span> <b>DX</b></h1>
+  <p class="lead">Three Game Boy games in one Game Boy Color ROM, with Part 1 and Part 2 in full color.</p>
+
+  <section aria-labelledby="make">
+    <h2 id="make">Make the ROM</h2>
+    <p>Add the original, unpatched ROM of each game. The files stay on this device. Nothing is uploaded.</p>
+    <label id="drop">
+      <input type="file" id="files" multiple>
+      <strong>Choose the ROMs</strong>
+      <span>or drop them here, together or one at a time</span>
+    </label>
+    <ul id="games">
+      <li data-game="part1"><span>Bubble Bobble</span><small>Game Boy, USA and Europe</small></li>
+      <li data-game="part2"><span>Bubble Bobble Part 2</span><small>Game Boy, USA and Europe</small></li>
+      <li data-game="classic"><span>Classic Bubble Bobble</span><small>Game Boy Color, USA</small></li>
+    </ul>
+    <div id="problems" role="alert"></div>
+    <p id="status" role="status">Three ROMs to go.</p>
+    <a id="save" hidden>Save Bubble Bobble DX.gbc</a>
+  </section>
+
+  <section aria-labelledby="play">
+    <h2 id="play">Play it</h2>
+    <p>The ROM is for a Game Boy Color, or an emulator or console that runs its games. A cartridge needs MBC5, 2&nbsp;MiB of ROM and 32&nbsp;KiB of battery-backed RAM.</p>
+    <p>Each game saves its own progress: the PASSWORD screen opens with the last password filled in. To change games, turn the power off and on.</p>
+    <p>All tests so far were in an emulator, not on real hardware.</p>
+  </section>
+
+  <section aria-labelledby="changes">
+    <h2 id="changes">What is different</h2>
+    <ul class="plain">
+      <li>Part 1 and Part 2 are in full color, and each still runs its own code.</li>
+      <li>Part 1 draws whole bubbles. The original draws half of each one at a time.</li>
+      <li>Part 2 does not slow down.</li>
+      <li>In Classic, Bub jumps, falls and shoots as in the Master System game.</li>
+    </ul>
+    <p><a href="https://github.com/thisjustin816/bubblebobbledx">Source code and technical notes</a></p>
+  </section>
+  <footer>A fan project, not affiliated with Taito. No ROMs are included.</footer>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

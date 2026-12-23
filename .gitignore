@@ -1,0 +1,10 @@
+# The games themselves are never committed.
+*.gb
+*.gbc
+*.sms
+*.zip
+*.sav
+*.srm
+*.ram
+*.state
+__pycache__/

@@ -1,0 +1,3 @@
+[submodule "homebrew-patches"]
+	path = homebrew-patches
+	url = https://github.com/thisjustin816/gameboy-homebrew-patches

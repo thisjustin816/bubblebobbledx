@@ -10,7 +10,8 @@ One Game Boy Color ROM holding a title screen, a menu and three games:
 
 Each game runs its own code and plays as its patched ROM does, apart from Part 2's slowdowns.
 
-START or A leaves the title screen. Up and down pick a game, and A or START starts it. To get back to the menu, power cycle.
+The title screen plays Classic's title music. START or A leaves it. Up and down pick a game, which plays the music of its
+rounds, and A or START starts it. To get back to the menu, power cycle.
 
 ## What's fixed
 
@@ -59,7 +60,7 @@ Then open <http://localhost:8000>.
 | Bubble Bobble (USA, Europe) | `11c49d405eef2174d9c14682204bb458` |
 | Bubble Bobble Part 2 (USA, Europe) | `8bbb9ba0d72548706e4e5eba1b3a9fe1` |
 
-The result is 2 MiB with md5 `24ce371233ee5e05679cf0afed6131f4`, for an ordinary MBC5 cartridge with 32 KiB of
+The result is 2 MiB with md5 `63d58a66f27a5b55076c547faf864811`, for an ordinary MBC5 cartridge with 32 KiB of
 battery-backed RAM. It is for the Game Boy Color and compatible consoles only: a Game Boy shows a message instead.
 
 ## Build from source
@@ -94,7 +95,7 @@ Change them there, then copy them with `python3 homebrew-patches/common/web/copy
 
 ## Tested
 
-In SameBoy 1.0.5 as a Game Boy Color. **It has not been run on real hardware.** `verify.py` plays a
+In SameBoy 1.0.5 as a Game Boy Color. The version before the menu music also ran on a ModRetro Chromatic. `verify.py` plays a
 game from the ROM beside its patched ROM, with the same buttons and random numbers, and
 compares the two every frame:
 
@@ -109,6 +110,7 @@ below to run only those, and use `--rounds 1-20` or `--frames 300` to change how
 
 | Check | Compared |
 |---|---|
+| `music` | The sound writes of the title screen and the menu with those of the games, for seven seconds of each music |
 | `classic` | All memory, the picture, sound writes and the save |
 | `part1`, all 100 rounds | Work memory, video memory, sound writes and the save, that every character is drawn and every bubble is whole or has no room, and the palettes |
 | `columns` | That Part 1 draws every tile of a column that starts late |

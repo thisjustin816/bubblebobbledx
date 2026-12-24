@@ -17,7 +17,8 @@ import build
 import bb2compare
 import compare
 import part1
-from sameboy import DOWN, LEFT, OAM, RAM, RIGHT, START, VRAM, A, B, CART, Machine, Pair, compile_core
+import part2
+from sameboy import DOWN, FRAME, LEFT, OAM, RAM, RIGHT, START, VRAM, A, B, CART, Machine, Pair, compile_core
 from tools import BANK
 
 SRAM = 0x2000
@@ -224,7 +225,54 @@ def passwords(_, collection, __, args):
         print(f"passwords: game {game}, new cartridges all right", flush=True)
 
 
-CHECKS = {"classic": classic, "part1": play_part1, "columns": columns, "part2": play_part2, "saves": saves, "passwords": passwords}
+# For each music: the ROM, where its routine that chooses a music starts, which call of it is the one, and the frames in which to
+# press START on the way there. The last column is the button that brings it up in the collection.
+MUSIC = (("the title screen", 0, 0x24, 0x4076, 4, (), 0),
+         ("Part 1", 1, 7, 0x441B, 6, (600, 900, 1100, 1400, 1700), START),
+         ("Part 2", 2, 7, 0x4049, 5, (600, 900, 1200), DOWN),
+         ("Classic", 0, 0x24, 0x4076, 9, (700, 760, 900, 1000, 1200), DOWN),
+         ("Part 1 again", 1, 7, 0x441B, 6, (600, 900, 1100, 1400, 1700), DOWN))
+MUSIC_BANKS = {0: 0, 1: part1.BASE, 2: part2.FIRST_BANK}
+
+
+def music(roms, collection, names, args):
+    """The menu plays the games' own music, at their speed, until the game's first sound effect."""
+    frames = 420
+    port = Machine(collection)
+    for what, game, bank, routine, call, presses, button in MUSIC:
+        own = Machine(roms[game])
+        own.add_hook(bank * BANK + routine - BANK)
+        calls, frame = 0, 0
+        while calls < call:
+            own.press(START * any(start <= frame < start + 5 for start in presses))
+            if own.run(0, FRAME):
+                calls += 1
+            else:
+                frame += 1
+            if frame > 3000:
+                raise AssertionError(f"the music of {what} never came")
+        own.press(0)
+        hook = port.add_hook((MUSIC_BANKS[game] + bank) * BANK + routine - BANK)
+        port.press(button)
+        if not port.run(hook, 600 * FRAME):
+            raise AssertionError(f"no music for {what}")
+        writes = []
+        for machine in (own, port):
+            machine.sound()
+            machine.press(0)
+            machine.run(-1, frames * FRAME)
+            writes.append(machine.sound().tolist())
+        # The first few writes depend on what played before, and the last frame may be cut off
+        length = max(map(len, writes)) - 40
+        starts = [(i, j) for i in range(20) for j in range(20) if min(len(writes[0]) - i, len(writes[1]) - j) >= length]
+        if length < 200 or not any(writes[0][i:i + length] == writes[1][j:j + length] for i, j in starts):
+            raise AssertionError(f"the music of {what} differs: {len(writes[0])} sound writes, {len(writes[1])} in the collection")
+        print(f"music: {what}, {length} equal sound writes", flush=True)
+        own.close_machine()
+    port.close_machine()
+
+
+CHECKS = {"music": music, "classic": classic, "part1": play_part1, "columns": columns, "part2": play_part2, "saves": saves, "passwords": passwords}
 
 
 def rounds(text):

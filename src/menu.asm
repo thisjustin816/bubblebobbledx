@@ -5,6 +5,9 @@ DEF CHOICE  EQU $C000            ; line of the menu: Part 1, Part 2, Classic
 DEF LOADER  EQU $C100            ; the code for the title screen's bank runs from here, since it switches banks
 DEF STACK   EQU $C002            ; the stack while title_frame reads colors with it
 DEF HELD    EQU $C001
+DEF MUSIC   EQU $C004            ; the ROM bank of the music that plays, and the routine to call in each frame
+DEF SOUND_RAM EQU $C700          ; from here on, work memory belongs to the games' music code
+DEF TITLE_MUSIC EQU 3            ; line of the music table
 DEF DMA     EQU $FF80            ; sprite copy routine while the menu runs
 
 SECTION "vblank",ROM0[$0040]
@@ -25,6 +28,15 @@ boot::                       ; A = $11 on a Game Boy Color
 start_game::                 ; A = ROM bank, HL = entry
     ld [$2000],a
     ld a,$11
+    jp hl
+call_music:                  ; A = ROM bank, HL = one of its routines, B = what the routine gets in A
+    ld [$2000],a
+    ld a,b
+    call .routine
+    ld a,MENUBANK
+    ld [$2000],a
+    ret
+.routine:
     jp hl
 boot_end::
 SECTION "entry",ROM0[$0100]
@@ -95,27 +107,20 @@ menu::
     ld hl,title_blocks
     call LOADER
     call change_speed        ; title_frame needs double speed
+    ld a,TITLE_MUSIC
+    call start_music
     ld a,%11000001
     ldh [$FF40],a
 .title:
     call frame
     call LOADER+title_frame-load_title
+    call play_music          ; in the lines below the picture
     call keys
     ld a,b
     and $09
     jr z,.title
     call lcd_off
     call change_speed
-    xor a                    ; the switch can leave the sound clock half a step off, which turning the sound off and on puts right
-    ldh [$FF26],a
-    ld a,$80
-    ldh [$FF26],a
-    ldh [$FF11],a            ; as the boot ROM leaves the registers. Classic reads one of them
-    ld a,$F3
-    ldh [$FF12],a
-    ldh [$FF25],a
-    ld a,$77
-    ldh [$FF24],a
     ld hl,menu_blocks
     call load_blocks
     ld [CHOICE],a
@@ -124,8 +129,11 @@ menu::
     ld a,7
     ldh [$FF4B],a
     call show
+    xor a
+    call start_music
 .loop:
     call frame
+    call play_music
     call keys                ; B = newly pressed
     ld a,[CHOICE]
     ld c,a
@@ -148,12 +156,13 @@ menu::
     ld hl,CHOICE
     cp [hl]
     ld [hl],a
-    call nz,show_soon
+    call nz,change_game
     ld a,b
     and $09
     jr z,.loop
 .release:                    ; the game should not see this press
     call frame
+    call play_music
     call keys
     ld a,[HELD]
     and a
@@ -167,6 +176,7 @@ menu::
     xor a
 .game:
     push af
+    call reset_sound
     call lcd_off
     call clear_video
     ld a,1                   ; Part 2 leaves some of its maps blank: those tiles get the palette of its text
@@ -199,15 +209,8 @@ menu::
     ld b,a
     xor a
     ldh [$FF0F],a
-    ld hl,$C000              ; WRAM
-.ram:
-    xor a
-REPT 32
-    ld [hl+],a
-ENDR
-    ld a,h
-    cp $E0
-    jr nz,.ram
+    ld hl,$C000
+    call clear_ram
     ld a,b                   ; each game has the SRAM bank with its number
     ld [$4000],a
     ld hl,VJUMP+1
@@ -253,7 +256,7 @@ load_title:                  ; load_blocks for the title screen's bank. It can r
     ret
 ; Show the title screen's colors during a frame, from the start of VBlank (hicolor.py). At double speed, a line leaves 142 cycles
 ; between two times that the LCD reads the palettes, and four of them take 112. They have to stay in step with the lines, so
-; interrupts stay off, and halt waits for each HBlank.
+; interrupts stay off, and halt waits for each HBlank. The last lines share their colors, which leaves time for the music.
 title_frame:
     ld a,TITLEBANK
     ld [$2000],a
@@ -275,7 +278,7 @@ title_frame:
     ldh [$FF41],a
     ld a,%00000010
     ldh [$FFFF],a
-    ld b,143
+    ld b,TITLE_LINES-1
     xor a
     ldh [$FF0F],a
 .line:
@@ -331,13 +334,117 @@ load_blocks:
 load_end:
 ASSERT load_end-load_title<256
 
-; Show the chosen game's logo, colors and hand. All of it fits in one VBlank.
-show_soon:
+; Each game's own music code plays its music. It works in memory from SOUND_RAM on, which the menu leaves alone.
+start_music:                 ; A = line of the music table
+    push af
+    call reset_sound
+    ld hl,SOUND_RAM
+    call clear_ram
+    pop af
+    ld h,0
+    ld l,a
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld de,music
+    add hl,de
+    ld a,[hl+]
+    ld [MUSIC],a
+    ld a,[hl+]
+    ld b,a                   ; the number of the music
+    ld a,[hl+]
+    ld [MUSIC+1],a
+    ld a,[hl+]
+    ld [MUSIC+2],a
+    call .shift
+    call .next               ; get the sound ready
+    call .next               ; choose the music
+    jr play_music
+.shift:                      ; Classic plays the same notes on both square channels, so how loud they are together depends on where each
+    ld a,b                   ; one is in its wave, and only turning the sound off puts both back to the start. The round music would
+    cp $12                   ; be at half its volume from there, so first run one channel a step ahead, without a sound
+    ret nz
+    ld a,$08
+    ldh [$FF12],a
+    ld a,$C0
+    ldh [$FF13],a
+    ld a,$87                 ; a step of the wave takes 64 cycles
+    ldh [$FF14],a
+    ld a,16
+.ahead:
+    dec a
+    jr nz,.ahead
+    ret
+.next:
+    ld a,[hl+]
+    ld e,a
+    ld a,[hl+]
+    ld d,a
+    push hl
+    push bc
+    ld h,d
+    ld l,e
+    ld a,[MUSIC]
+    call call_music
+    pop bc
+    pop hl
+    ret
+play_music:                  ; once per frame
+    ld hl,MUSIC
+    ld a,[hl+]
+    ld c,a
+    ld a,[hl+]
+    ld h,[hl]
+    ld l,a
+    ld a,c
+    jp call_music
+music:                       ; ROM bank, number, then the routines for each frame, to get the sound ready and to choose the music
+    db $47,$06               ; Part 1, 2 and Classic: the music of the rounds
+    dw $4000,$43C2,$441B
+    db $67,$01
+    dw $40B1,$4000,$4049
+    db $24,$12
+    dw $411A,$4008,$4076
+    db $24,$02               ; Classic's title screen
+    dw $411A,$4008,$4076
+
+reset_sound:                 ; silence, with the registers as the boot ROM leaves them. Classic reads one of them
+    xor a                    ; turning the sound off and on also puts the sound clock right, which a speed switch can leave half a step off
+    ldh [$FF26],a
+    ld hl,$FF30
+.wave:
+    ld [hl+],a
+    cpl
+    bit 6,l
+    jr z,.wave
+    ld a,$80
+    ldh [$FF26],a
+    ldh [$FF11],a
+    ld a,$F3
+    ldh [$FF12],a
+    ldh [$FF25],a
+    ld a,$77
+    ldh [$FF24],a
+    ret
+clear_ram:                   ; from HL to the end of work memory
+    xor a
+REPT 32
+    ld [hl+],a
+ENDR
+    ld a,h
+    cp $E0
+    jr nz,clear_ram
+    ret
+
+change_game:
     push bc
     call frame
     call show
+    ld a,[CHOICE]
+    call start_music
     pop bc
     ret
+; Show the chosen game's logo, colors and hand. All of it fits in one VBlank.
 show:
     ld a,[CHOICE]
     add HIGH(menu_sprites)

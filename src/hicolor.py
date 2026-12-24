@@ -2,13 +2,15 @@
 
 title_frame in menu.asm writes four palettes after each line: 0-3 before each even line and 4-7 before each odd one. So a palette's
 colors stay for two lines. A tile still has one palette number for its eight lines, and each two of its lines share four colors with the
-other tiles of that palette. This module chooses the palette of each tile and the colors for every line."""
+other tiles of that palette. This module chooses the palette of each tile and the colors for every line.
+From the line LAST on the colors stay, so title_frame can stop early."""
 from functools import lru_cache
 
 from bb2title import encode
 
 COLUMNS, ROWS = 20, 18
 HEIGHT = 8 * ROWS
+LAST = 121
 
 
 def distance(a, b):
@@ -41,9 +43,9 @@ def colors_of(rows, places):
 
 
 def spans(palette):
-    """The pairs of lines that a palette's colors stay for."""
-    return [(line, min(line + 2, HEIGHT)) for line in range(0, HEIGHT, 2)] if palette < 4 else \
-           [(max(line, 0), min(line + 2, HEIGHT)) for line in range(-1, HEIGHT, 2)]
+    """The groups of lines that a palette's colors stay for."""
+    starts = [start for start in range(-(palette // 4), HEIGHT, 2) if start <= LAST]
+    return [(max(start, 0), end) for start, end in zip(starts, starts[1:] + [HEIGHT])]
 
 
 class Picture:
@@ -97,8 +99,8 @@ class Picture:
 
 
 def build(rows):
-    """Return ([(tile, palette)] for 20 x 18 cells, and the palettes to write: all eight for the first line, then four for each line).
-    The colors of rows are three values from 0 to 31."""
+    """Return ([(tile, palette)] for 20 x 18 cells, and the palettes to write: all eight for the first line, then four for each
+    line up to LAST). The colors of rows are three values from 0 to 31."""
     best = Picture(rows)
     shown = {}                                  # {(line, palette): four colors}
     for palette in range(8):
@@ -112,6 +114,6 @@ def build(rows):
             cells.append((encode([[min(range(4), key=lambda number: distance(shown[line, palette][number], color))
                                    for color in rows[line][8 * column:8 * column + 8]] for line in range(8 * row, 8 * row + 8)]), palette))
     writes = [shown[0, palette] for palette in range(8)]
-    for line in range(1, HEIGHT):
+    for line in range(1, LAST + 1):
         writes += [shown[line, palette + line % 2 * 4] for palette in range(4)]
     return cells, writes

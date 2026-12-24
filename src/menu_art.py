@@ -245,6 +245,6 @@ def assembly(classic, part1, part2):
     data([scroll for _, _, scroll in screens])
     lines.append('SECTION "title",ROMX[$4000],BANK[2]')
     blocks("title_blocks", tile_blocks(title_tiles, Tiles(32)), title_map)
-    lines.append("title_colors:")
+    lines += [f"DEF TITLE_LINES EQU {hicolor.LAST + 1}", "title_colors:"]
     data(title_colors)
     return "\n".join(lines) + "\n"

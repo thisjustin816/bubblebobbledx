@@ -60,7 +60,7 @@ Then open <http://localhost:8000>.
 | Bubble Bobble (USA, Europe) | `11c49d405eef2174d9c14682204bb458` |
 | Bubble Bobble Part 2 (USA, Europe) | `8bbb9ba0d72548706e4e5eba1b3a9fe1` |
 
-The result is 2 MiB with md5 `63d58a66f27a5b55076c547faf864811`, for an ordinary MBC5 cartridge with 32 KiB of
+The result is 2 MiB with md5 `2cff0b2c89189331510a5d59813b678b`, for an ordinary MBC5 cartridge with 32 KiB of
 battery-backed RAM. It is for the Game Boy Color and compatible consoles only: a Game Boy shows a message instead.
 
 ## Build from source

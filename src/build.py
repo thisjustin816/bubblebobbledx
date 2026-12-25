@@ -20,7 +20,7 @@ import part2                                                    # noqa: E402
 from checksum import OFF_GLOBAL_SUM, OFF_HDR_SUM, global_checksum, header_checksum    # noqa: E402
 from rgbds import assemble                                      # noqa: E402
 
-CLASSIC_MD5 = "2c4c0b9cc0c106051fb195e4ed3365d9"
+CLASSIC_MD5 = "60c24799d14a1c80ad65eaf0b3be9cd7"
 SIZE = 0x200000
 MENU_BANK, TITLE_BANK = 0x6A, 0x6D
 OFF_TITLE, OFF_COLOR, OFF_ROM_SIZE, OFF_RAM_SIZE = 0x134, 0x143, 0x148, 0x149

@@ -39,6 +39,7 @@ Bub's moves were measured against the Master System version, frame by frame.
 ## What's added
 
 - Part 1 and Part 2 are in full color, with Classic's colors.
+- Classic's colors are changed where they hid something: points were black on dark walls, and some skies and blocks had the color of the bubbles or enemies in front of them.
 - Each game saves the password of the last round or stage. The PASSWORD screen opens with it filled in.
 
 ## Make the ROM
@@ -60,7 +61,7 @@ Then open <http://localhost:8000>.
 | Bubble Bobble (USA, Europe) | `11c49d405eef2174d9c14682204bb458` |
 | Bubble Bobble Part 2 (USA, Europe) | `8bbb9ba0d72548706e4e5eba1b3a9fe1` |
 
-The result is 2 MiB with md5 `2cff0b2c89189331510a5d59813b678b`, for an ordinary MBC5 cartridge with 32 KiB of
+The result is 2 MiB with md5 `0e17c45a2d43fbd1d6158345f261fb1b`, for an ordinary MBC5 cartridge with 32 KiB of
 battery-backed RAM. It is for the Game Boy Color and compatible consoles only: a Game Boy shows a message instead.
 
 ## Build from source
@@ -76,7 +77,7 @@ git clone --recurse-submodules https://github.com/thisjustin816/bubblebobbledx
 
 | Patched ROM | md5 |
 |---|---|
-| Classic Bubble Bobble v1.0 | `2c4c0b9cc0c106051fb195e4ed3365d9` |
+| Classic Bubble Bobble v1.1 | `60c24799d14a1c80ad65eaf0b3be9cd7` |
 | Bubble Bobble v1.1 | `a1fa04fbb40b9a3f9843975266793efc` |
 | Bubble Bobble Part 2 v1.3 | `e63eddf4fe4310050df158dac36a3276` |
 

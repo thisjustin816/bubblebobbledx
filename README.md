@@ -64,6 +64,14 @@ Then open <http://localhost:8000>.
 The result is 2 MiB with md5 `0e17c45a2d43fbd1d6158345f261fb1b`, for an ordinary MBC5 cartridge with 32 KiB of
 battery-backed RAM. It is for the Game Boy Color and compatible consoles only: a Game Boy shows a message instead.
 
+## Cover and label
+
+[`docs/art/`](docs/art/) has a cover for an emulator's game library and a cartridge label that prints at 42 x 37 mm.
+
+The picture is the box art of Classic Bubble Bobble, published by Metro3D, with DX added to the title. The artist's
+name is not known. Bubble Bobble is Taito's, and the Game Boy Color name and logo are Nintendo's. The cover and label
+are fan-made, and the code on the label is made up.
+
 ## Build from source
 
 Needs Python 3 with NumPy, and RGBDS 0.9.0. The patches of the separate games, and the color code that this shares with

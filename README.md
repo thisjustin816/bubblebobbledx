@@ -68,9 +68,7 @@ battery-backed RAM. It is for the Game Boy Color and compatible consoles only: a
 
 [`docs/art/`](docs/art/) has a cover for an emulator's game library and a cartridge label that prints at 42 x 37 mm.
 
-The picture is the box art of Classic Bubble Bobble, published by Metro3D, with DX added to the title. The artist's
-name is not known. Bubble Bobble is Taito's, and the Game Boy Color name and logo are Nintendo's. The cover and label
-are fan-made, and the code on the label is made up.
+The picture is the box art of Classic Bubble Bobble, published by Metro3D.
 
 ## Build from source
 
@@ -104,7 +102,7 @@ Change them there, then copy them with `python3 homebrew-patches/common/web/copy
 
 ## Tested
 
-In SameBoy 1.0.5 as a Game Boy Color. The version before the menu music also ran on a ModRetro Chromatic. `verify.py` plays a
+In SameBoy 1.0.5 as a Game Boy Color. `verify.py` plays a
 game from the ROM beside its patched ROM, with the same buttons and random numbers, and
 compares the two every frame:
 
